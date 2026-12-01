@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this benchmark, please cite it as below, and also cite BnMMLU."
+title: "Bangla LLM Benchmark: Hosted Large Language Models on Bangla MCQ (BnMMLU) and Function Calling"
+version: 1.0.0
+date-released: 2026-12-01
+license: MIT
+repository-code: "https://github.com/riverbornai/bangla-llm-benchmark"
+url: "https://riverborn.com"
+keywords:
+  - large-language-models
+  - LLM-evaluation
+  - function-calling
+  - tool-use
+  - Bangla
+  - Bengali
+  - benchmark
+authors:
+  - name: "Riverborn Limited"
+    website: "https://riverborn.com"
+references:
+  - type: dataset
+    title: "BnMMLU"
+    url: "https://huggingface.co/datasets/samanjoy2/BnMMLU"

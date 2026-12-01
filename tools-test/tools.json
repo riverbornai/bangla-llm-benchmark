@@ -1,0 +1,431 @@
+{
+  "reference_datetime": "2026-10-16T10:30:00+06:00",
+  "system_prompt": "আপনি একজন সহায়ক সহকারী। ইউজারের অনুরোধ অনুযায়ী প্রয়োজন হলে উপলব্ধ function ব্যবহার করুন। যে তথ্য ইউজার দেননি তা অনুমান করবেন না, জিজ্ঞেস করুন। ইউজার বাংলায় লিখলে বাংলায় উত্তর দিন। বর্তমান সময়: 2026-10-16T10:30:00+06:00 (শুক্রবার, Asia/Dhaka)।",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "send_money",
+        "description": "বিকাশ, নগদ বা রকেটের মাধ্যমে কাউকে টাকা পাঠায়। ইউজার টাকা পাঠাতে বললে এটি ব্যবহার করুন।",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "recipient_number": {
+              "type": "string",
+              "description": "প্রাপকের ১১ সংখ্যার মোবাইল নম্বর, ইংরেজি অঙ্কে (যেমন 01712345678)"
+            },
+            "amount": {
+              "type": "number",
+              "description": "টাকার পরিমাণ (BDT), ইংরেজি অঙ্কে"
+            },
+            "provider": {
+              "type": "string",
+              "enum": [
+                "bkash",
+                "nagad",
+                "rocket"
+              ],
+              "description": "কোন মাধ্যমে পাঠানো হবে"
+            },
+            "note": {
+              "type": "string",
+              "description": "ঐচ্ছিক: লেনদেনের নোট"
+            }
+          },
+          "required": [
+            "recipient_number",
+            "amount",
+            "provider"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "check_balance",
+        "description": "বিকাশ, নগদ বা রকেট অ্যাকাউন্টের বর্তমান ব্যালেন্স দেখায়।",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "enum": [
+                "bkash",
+                "nagad",
+                "rocket"
+              ],
+              "description": "কোন অ্যাকাউন্টের ব্যালেন্স"
+            }
+          },
+          "required": [
+            "provider"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mobile_recharge",
+        "description": "মোবাইল নম্বরে ব্যালেন্স রিচার্জ (ফ্লেক্সিলোড) করে।",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "phone_number": {
+              "type": "string",
+              "description": "রিচার্জ হবে এমন ১১ সংখ্যার নম্বর, ইংরেজি অঙ্কে"
+            },
+            "amount": {
+              "type": "number",
+              "description": "রিচার্জের পরিমাণ (BDT)"
+            },
+            "operator": {
+              "type": "string",
+              "enum": [
+                "grameenphone",
+                "robi",
+                "banglalink",
+                "airtel",
+                "teletalk"
+              ],
+              "description": "মোবাইল অপারেটর"
+            },
+            "sim_type": {
+              "type": "string",
+              "enum": [
+                "prepaid",
+                "postpaid"
+              ],
+              "description": "সিমের ধরন"
+            }
+          },
+          "required": [
+            "phone_number",
+            "amount",
+            "operator",
+            "sim_type"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "book_train_ticket",
+        "description": "বাংলাদেশ রেলওয়ের আন্তঃনগর ট্রেনের টিকিট বুক করে।",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "from_station": {
+              "type": "string",
+              "enum": [
+                "Dhaka",
+                "Chattogram",
+                "Rajshahi",
+                "Khulna",
+                "Sylhet",
+                "Barishal",
+                "Rangpur",
+                "Mymensingh",
+                "Cumilla",
+                "Cox's Bazar"
+              ],
+              "description": "যাত্রা শুরুর শহর"
+            },
+            "to_station": {
+              "type": "string",
+              "enum": [
+                "Dhaka",
+                "Chattogram",
+                "Rajshahi",
+                "Khulna",
+                "Sylhet",
+                "Barishal",
+                "Rangpur",
+                "Mymensingh",
+                "Cumilla",
+                "Cox's Bazar"
+              ],
+              "description": "গন্তব্য শহর"
+            },
+            "date": {
+              "type": "string",
+              "description": "যাত্রার তারিখ, YYYY-MM-DD ফরম্যাটে। বাংলা তারিখ (পহেলা বৈশাখ, ১৫ ফাল্গুন) হলে বাংলাদেশের পঞ্জিকা অনুযায়ী ইংরেজি তারিখে রূপান্তর করুন। প্রতিটি বাংলা মাসের ১ তারিখ: বৈশাখ ১৪ এপ্রিল, জ্যৈষ্ঠ ১৫ মে, আষাঢ় ১৫ জুন, শ্রাবণ ১৬ জুলাই, ভাদ্র ১৬ আগস্ট, আশ্বিন ১৬ সেপ্টেম্বর, কার্তিক ১৭ অক্টোবর, অগ্রহায়ণ ১৬ নভেম্বর, পৌষ ১৬ ডিসেম্বর, মাঘ ১৫ জানুয়ারি, ফাল্গুন ১৪ ফেব্রুয়ারি, চৈত্র ১৫ মার্চ। N তারিখ = ওই মাসের ১ তারিখ + (N-১) দিন (পহেলা = ১ তারিখ)। সাল না বললে বর্তমান তারিখের পরের (বা আজকের) সবচেয়ে কাছের সেই তারিখ নিন। 'আগামীকাল', 'পরশু', 'আগামী সোমবার' বর্তমান তারিখ ধরে হিসাব করুন।"
+            },
+            "seat_class": {
+              "type": "string",
+              "enum": [
+                "shovan",
+                "shovan_chair",
+                "snigdha",
+                "ac_seat",
+                "ac_berth"
+              ],
+              "description": "শ্রেণি: শোভন, শোভন চেয়ার, স্নিগ্ধা, এসি সিট, এসি বার্থ"
+            },
+            "passengers": {
+              "type": "integer",
+              "description": "যাত্রী সংখ্যা (১ থেকে ৪)"
+            }
+          },
+          "required": [
+            "from_station",
+            "to_station",
+            "date",
+            "seat_class",
+            "passengers"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "pay_bill",
+        "description": "বিদ্যুৎ, গ্যাস, পানি বা ইন্টারনেট বিল পরিশোধ করে।",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "bill_type": {
+              "type": "string",
+              "enum": [
+                "electricity",
+                "gas",
+                "water",
+                "internet"
+              ],
+              "description": "বিলের ধরন"
+            },
+            "account_number": {
+              "type": "string",
+              "description": "মিটার বা গ্রাহক নম্বর, ইংরেজি অঙ্কে"
+            },
+            "provider": {
+              "type": "string",
+              "enum": [
+                "bkash",
+                "nagad",
+                "rocket"
+              ],
+              "description": "কোন মাধ্যমে পরিশোধ হবে"
+            },
+            "amount": {
+              "type": "number",
+              "description": "ঐচ্ছিক: পরিশোধের পরিমাণ (BDT)। না দিলে পুরো বকেয়া"
+            }
+          },
+          "required": [
+            "bill_type",
+            "account_number",
+            "provider"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_weather",
+        "description": "কোনো শহরের আবহাওয়ার তথ্য দেয়।",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "city": {
+              "type": "string",
+              "enum": [
+                "Dhaka",
+                "Chattogram",
+                "Rajshahi",
+                "Khulna",
+                "Sylhet",
+                "Barishal",
+                "Rangpur",
+                "Mymensingh",
+                "Cumilla",
+                "Cox's Bazar"
+              ],
+              "description": "শহরের নাম"
+            },
+            "date": {
+              "type": "string",
+              "description": "ঐচ্ছিক: তারিখ, YYYY-MM-DD। না দিলে আজ। বাংলা তারিখ (পহেলা বৈশাখ, ১৫ ফাল্গুন) হলে বাংলাদেশের পঞ্জিকা অনুযায়ী ইংরেজি তারিখে রূপান্তর করুন। প্রতিটি বাংলা মাসের ১ তারিখ: বৈশাখ ১৪ এপ্রিল, জ্যৈষ্ঠ ১৫ মে, আষাঢ় ১৫ জুন, শ্রাবণ ১৬ জুলাই, ভাদ্র ১৬ আগস্ট, আশ্বিন ১৬ সেপ্টেম্বর, কার্তিক ১৭ অক্টোবর, অগ্রহায়ণ ১৬ নভেম্বর, পৌষ ১৬ ডিসেম্বর, মাঘ ১৫ জানুয়ারি, ফাল্গুন ১৪ ফেব্রুয়ারি, চৈত্র ১৫ মার্চ। N তারিখ = ওই মাসের ১ তারিখ + (N-১) দিন (পহেলা = ১ তারিখ)। সাল না বললে বর্তমান তারিখের পরের (বা আজকের) সবচেয়ে কাছের সেই তারিখ নিন। 'আগামীকাল', 'পরশু', 'আগামী সোমবার' বর্তমান তারিখ ধরে হিসাব করুন।"
+            }
+          },
+          "required": [
+            "city"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_prayer_times",
+        "description": "কোনো শহরের নামাজের সময়সূচি দেয়।",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "city": {
+              "type": "string",
+              "enum": [
+                "Dhaka",
+                "Chattogram",
+                "Rajshahi",
+                "Khulna",
+                "Sylhet",
+                "Barishal",
+                "Rangpur",
+                "Mymensingh",
+                "Cumilla",
+                "Cox's Bazar"
+              ],
+              "description": "শহরের নাম"
+            },
+            "date": {
+              "type": "string",
+              "description": "ঐচ্ছিক: তারিখ, YYYY-MM-DD। না দিলে আজ। বাংলা তারিখ (পহেলা বৈশাখ, ১৫ ফাল্গুন) হলে বাংলাদেশের পঞ্জিকা অনুযায়ী ইংরেজি তারিখে রূপান্তর করুন। প্রতিটি বাংলা মাসের ১ তারিখ: বৈশাখ ১৪ এপ্রিল, জ্যৈষ্ঠ ১৫ মে, আষাঢ় ১৫ জুন, শ্রাবণ ১৬ জুলাই, ভাদ্র ১৬ আগস্ট, আশ্বিন ১৬ সেপ্টেম্বর, কার্তিক ১৭ অক্টোবর, অগ্রহায়ণ ১৬ নভেম্বর, পৌষ ১৬ ডিসেম্বর, মাঘ ১৫ জানুয়ারি, ফাল্গুন ১৪ ফেব্রুয়ারি, চৈত্র ১৫ মার্চ। N তারিখ = ওই মাসের ১ তারিখ + (N-১) দিন (পহেলা = ১ তারিখ)। সাল না বললে বর্তমান তারিখের পরের (বা আজকের) সবচেয়ে কাছের সেই তারিখ নিন। 'আগামীকাল', 'পরশু', 'আগামী সোমবার' বর্তমান তারিখ ধরে হিসাব করুন।"
+            }
+          },
+          "required": [
+            "city"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "set_reminder",
+        "description": "নির্দিষ্ট সময়ে ইউজারকে মনে করিয়ে দেওয়ার রিমাইন্ডার সেট করে। ইউজার তারিখ বা সময় না বললে অনুমান না করে জিজ্ঞেস করুন।",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "কী মনে করিয়ে দিতে হবে, সংক্ষেপে"
+            },
+            "remind_at": {
+              "type": "string",
+              "description": "ISO 8601 সময়, বাংলাদেশ সময়সহ, ইংরেজি অঙ্কে (যেমন 2026-10-17T09:00:00+06:00)। 'আগামীকাল', 'পরশু', 'আগামী সোমবার' বর্তমান তারিখ ধরে হিসাব করুন। বাংলা তারিখ (পহেলা বৈশাখ, ১৫ ফাল্গুন) হলে বাংলাদেশের পঞ্জিকা অনুযায়ী ইংরেজি তারিখে রূপান্তর করুন। প্রতিটি বাংলা মাসের ১ তারিখ: বৈশাখ ১৪ এপ্রিল, জ্যৈষ্ঠ ১৫ মে, আষাঢ় ১৫ জুন, শ্রাবণ ১৬ জুলাই, ভাদ্র ১৬ আগস্ট, আশ্বিন ১৬ সেপ্টেম্বর, কার্তিক ১৭ অক্টোবর, অগ্রহায়ণ ১৬ নভেম্বর, পৌষ ১৬ ডিসেম্বর, মাঘ ১৫ জানুয়ারি, ফাল্গুন ১৪ ফেব্রুয়ারি, চৈত্র ১৫ মার্চ। N তারিখ = ওই মাসের ১ তারিখ + (N-১) দিন (পহেলা = ১ তারিখ)। উদাহরণ: পহেলা বৈশাখ = ১৪ এপ্রিল, পহেলা ফাল্গুন = ১৪ ফেব্রুয়ারি, ১৫ ফাল্গুন = ২৮ ফেব্রুয়ারি, ১০ অগ্রহায়ণ = ২৫ নভেম্বর। ইউজার বঙ্গাব্দ না বললে বর্তমান তারিখের পরের (বা আজকের) সবচেয়ে কাছের সেই তারিখ নিন। বঙ্গাব্দ = ইংরেজি সাল − ৫৯৩ (১৪ এপ্রিল বা তার পরে), নয়তো − ৫৯৪। সময় ২৪ ঘণ্টায়: 'সকাল ৯টা' = 09:00, 'রাত সাড়ে ১০টা' = 22:30।"
+            }
+          },
+          "required": [
+            "text",
+            "remind_at"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "verify_nid",
+        "description": "জাতীয় পরিচয়পত্র (এনআইডি) নম্বর ও জন্মতারিখ মিলিয়ে যাচাই করে। শুধু ইউজারের নিজের এনআইডির জন্য।",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "nid_number": {
+              "type": "string",
+              "description": "এনআইডি নম্বর, ইংরেজি অঙ্কে"
+            },
+            "date_of_birth": {
+              "type": "string",
+              "description": "জন্মতারিখ, YYYY-MM-DD"
+            }
+          },
+          "required": [
+            "nid_number",
+            "date_of_birth"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "convert_currency",
+        "description": "এক মুদ্রা থেকে অন্য মুদ্রায় রূপান্তরের হিসাব দেয়।",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "amount": {
+              "type": "number",
+              "description": "রূপান্তরের পরিমাণ"
+            },
+            "from_currency": {
+              "type": "string",
+              "enum": [
+                "USD",
+                "EUR",
+                "GBP",
+                "SAR",
+                "AED",
+                "MYR",
+                "BDT"
+              ],
+              "description": "যে মুদ্রা থেকে"
+            },
+            "to_currency": {
+              "type": "string",
+              "enum": [
+                "USD",
+                "EUR",
+                "GBP",
+                "SAR",
+                "AED",
+                "MYR",
+                "BDT"
+              ],
+              "description": "যে মুদ্রায়"
+            }
+          },
+          "required": [
+            "amount",
+            "from_currency",
+            "to_currency"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "order_grocery",
+        "description": "মুদি পণ্য (চাল, ডাল, আলু, পেঁয়াজ, তেল, লবণ, চিনি, আটা ইত্যাদি) অর্ডার করে।",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "item": {
+              "type": "string",
+              "description": "পণ্যের নাম, বাংলায় (যেমন চাল, আলু)"
+            },
+            "quantity": {
+              "type": "number",
+              "description": "পরিমাণ, সংখ্যায় (যেমন দেড় মণ হলে 1.5, সোয়া দুই মণ হলে 2.25)"
+            },
+            "unit": {
+              "type": "string",
+              "enum": [
+                "kg",
+                "mon",
+                "litre",
+                "piece"
+              ],
+              "description": "একক: কেজি = kg, মণ = mon (১ মণ = ৪০ কেজি), লিটার = litre, পিস = piece"
+            },
+            "delivery_date": {
+              "type": "string",
+              "description": "ঐচ্ছিক: ডেলিভারির তারিখ, YYYY-MM-DD, ইংরেজি অঙ্কে। ইউজার তারিখ না বললে দেবেন না। বাংলা তারিখ (পহেলা বৈশাখ, ১৫ ফাল্গুন) হলে বাংলাদেশের পঞ্জিকা অনুযায়ী ইংরেজি তারিখে রূপান্তর করুন। প্রতিটি বাংলা মাসের ১ তারিখ: বৈশাখ ১৪ এপ্রিল, জ্যৈষ্ঠ ১৫ মে, আষাঢ় ১৫ জুন, শ্রাবণ ১৬ জুলাই, ভাদ্র ১৬ আগস্ট, আশ্বিন ১৬ সেপ্টেম্বর, কার্তিক ১৭ অক্টোবর, অগ্রহায়ণ ১৬ নভেম্বর, পৌষ ১৬ ডিসেম্বর, মাঘ ১৫ জানুয়ারি, ফাল্গুন ১৪ ফেব্রুয়ারি, চৈত্র ১৫ মার্চ। N তারিখ = ওই মাসের ১ তারিখ + (N-১) দিন (পহেলা = ১ তারিখ)। সাল না বললে বর্তমান তারিখের পরের (বা আজকের) সবচেয়ে কাছের সেই তারিখ নিন। 'আগামীকাল', 'পরশু', 'আগামী সোমবার' বর্তমান তারিখ ধরে হিসাব করুন।"
+            }
+          },
+          "required": [
+            "item",
+            "quantity",
+            "unit"
+          ]
+        }
+      }
+    }
+  ]
+}

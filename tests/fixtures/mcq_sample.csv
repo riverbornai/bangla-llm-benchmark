@@ -1,0 +1,7 @@
+Unique_Serial,subject_name,question,correct_answer,options,question_char_count
+1,Elementary Mathematics,২ + ২ = ?,b,['৩' '৪' '৫' '৬'],9
+2,Geography,বাংলাদেশের রাজধানী কোনটি?,a,['ঢাকা' 'চট্টগ্রাম' 'খুলনা' 'রাজশাহী'],24
+3,General Science,পানির রাসায়নিক সংকেত কোনটি?,c,['CO2' 'O2' 'H2O' 'NaCl'],27
+4,Bengali Literature,'গীতাঞ্জলি' কার লেখা?,d,['কাজী নজরুল ইসলাম' 'জসীমউদ্দীন' 'জীবনানন্দ দাশ' 'রবীন্দ্রনাথ ঠাকুর'],21
+5,Economics,চাহিদা বাড়লে ও যোগান স্থির থাকলে দাম সাধারণত কী হয়?,a,['বাড়ে' 'কমে' 'একই থাকে' 'শূন্য হয়'],50
+6,Programming & Algorithms,বাইনারি সার্চের সময় জটিলতা কত?,b,['O(n)' 'O(log n)' 'O(n^2)' 'O(1)'],30
