@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bangla LLM Leaderboard</title>
+<meta name="description" content="Open leaderboard of 13 hosted LLMs on 2,050 Bangla exam questions (BnMMLU) and 300 Bangla function-calling cases: accuracy, latency and cost. Research by Riverborn Limited.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Besley:wght@500;600;700&family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f7f7f4;
+  --surface: #ffffff;
+  --surface-2: #f2f5f0;
+  --border: #dfe5dc;
+  --grid: #ebefe8;
+  --text: #0d2b22;
+  --text-2: #3d4f4a;
+  --text-3: #546565;
+  --accent: #265c48;
+  --accent-soft: #ebf5f1;
+  --bar: #265c48;
+  --whisker: #0d2b22;
+  --gold: #5d7a0f;
+  --lime: #d4f53c;
+  --lime-line: #b8d830;
+  --on-lime: #0d2b22;
+  --seq: #ebf5f1,#cce8df,#9fcebe,#6aa98c,#33755a,#265c48,#1a4435,#0d2b22;
+  --seq-ink-flip: 4;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --bg: #07110e;
+    --surface: #0d1a16;
+    --surface-2: #13241e;
+    --border: #1f3a30;
+    --grid: #182c25;
+    --text: #f0f5ef;
+    --text-2: #b9c7c0;
+    --text-3: #8a9d95;
+    --accent: #d4f53c;
+    --accent-soft: #1a2e14;
+    --bar: #d4f53c;
+    --whisker: #f1fbb9;
+    --gold: #d4f53c;
+    --lime: #d4f53c;
+    --lime-line: #d4f53c;
+    --on-lime: #0d2b22;
+    --seq: #13221d,#1a4435,#265c48,#33755a,#6aa98c,#9fcebe,#cce8df,#ebf5f1;
+    --seq-ink-flip: 4;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #07110e;
+  --surface: #0d1a16;
+  --surface-2: #13241e;
+  --border: #1f3a30;
+  --grid: #182c25;
+  --text: #f0f5ef;
+  --text-2: #b9c7c0;
+  --text-3: #8a9d95;
+  --accent: #d4f53c;
+  --accent-soft: #1a2e14;
+  --bar: #d4f53c;
+  --whisker: #f1fbb9;
+  --gold: #d4f53c;
+  --lime: #d4f53c;
+  --lime-line: #d4f53c;
+  --on-lime: #0d2b22;
+  --seq: #13221d,#1a4435,#265c48,#33755a,#6aa98c,#9fcebe,#cce8df,#ebf5f1;
+  --seq-ink-flip: 4;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.55 "Geist", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.mono, code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.86em; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 32px 16px 64px; }
+
+header .eyebrow { color: var(--accent); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; }
+header h1 { font-family: "Besley", Georgia, serif; font-size: clamp(30px, 5.5vw, 46px); line-height: 1.1; margin: 8px 0 12px; font-weight: 600; letter-spacing: -.01em; }
+header p.lede { color: var(--text-2); max-width: 760px; margin: 0; font-size: 17px; }
+.links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.links a {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px;
+  background: var(--surface); color: var(--text); font-size: 14px; font-weight: 500;
+}
+.links a:hover { border-color: var(--accent); text-decoration: none; }
+
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 28px 0 8px; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+.stat .label { color: var(--text-3); font-size: 13px; }
+.stat .value { font-size: 26px; font-weight: 700; letter-spacing: -.01em; }
+.stat .sub { color: var(--text-2); font-size: 13px; }
+@media (max-width: 760px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+
+section { margin-top: 40px; }
+section h2 { font-family: "Besley", Georgia, serif; font-size: 25px; font-weight: 600; margin: 0 0 4px; }
+section .hint { color: var(--text-2); margin: 0 0 16px; font-size: 14px; }
+
+.tabs { display: inline-flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 2px; margin-bottom: 16px; }
+.tabs button {
+  font: inherit; font-weight: 600; font-size: 14px; color: var(--text-2);
+  background: transparent; border: 0; border-radius: 8px; padding: 7px 16px; cursor: pointer;
+}
+.tabs button[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08), inset 0 -2px 0 var(--lime-line); }
+.tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
+.scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+table.board { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 760px; }
+table.board th, table.board td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+table.board tbody tr:last-child td { border-bottom: 0; }
+table.board th { color: var(--text-3); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+table.board th.sortable { cursor: pointer; user-select: none; }
+table.board th.sortable:hover { color: var(--text); }
+table.board th .arrow { opacity: .8; margin-left: 4px; }
+table.board td.num, table.board th.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.board tbody tr:hover { background: var(--surface-2); }
+.rank { font-weight: 700; color: var(--text-2); width: 28px; }
+.rank.top { color: var(--gold); }
+.prov { font-weight: 600; }
+.model { color: var(--text-2); white-space: normal !important; min-width: 190px; max-width: 280px; }
+.model .tag { white-space: nowrap; }
+.cer-cell { display: flex; align-items: center; gap: 10px; justify-content: flex-end; }
+.cer-cell strong { min-width: 48px; text-align: right; }
+.ci { color: var(--text-3); font-size: 12px; min-width: 74px; }
+.bar { width: 120px; height: 14px; position: relative; flex: none; }
+.bar svg { display: block; }
+.tag { display: inline-block; font-size: 11px; color: var(--text-2); border: 1px solid var(--border); border-radius: 4px; padding: 0 5px; margin-left: 6px; vertical-align: 1px; }
+
+.grid-2 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+.chart-card { padding: 16px; }
+.chart-card h3 { margin: 0 0 2px; font-size: 16px; }
+.chart-card p { margin: 0 0 8px; color: var(--text-2); font-size: 13px; }
+#scatter svg { width: 100%; height: auto; display: block; overflow: visible; }
+.axis text, .lbl { fill: var(--text-2); font: 12px "Geist", system-ui, sans-serif; }
+.axis-title { fill: var(--text-3); font: 12px "Geist", system-ui, sans-serif; }
+.gridline { stroke: var(--grid); stroke-width: 1; }
+.baseline { stroke: var(--border); stroke-width: 1; }
+.pt { fill: var(--bar); stroke: var(--surface); stroke-width: 2; }
+.pt-hit { fill: transparent; cursor: pointer; }
+.pt-label { fill: var(--text); font: 600 12px "Geist", system-ui, sans-serif; }
+
+.tooltip {
+  position: fixed; pointer-events: none; z-index: 10; opacity: 0; transition: opacity .1s;
+  background: var(--text); color: var(--bg); border-radius: 8px; padding: 8px 10px; font-size: 13px; line-height: 1.4; max-width: 260px;
+}
+.tooltip b { font-weight: 600; }
+
+table.heat { table-layout: fixed; border-collapse: separate; border-spacing: 2px; font-size: 13px; min-width: 820px; width: 100%; }
+table.heat th { font-weight: 600; color: var(--text-2); padding: 6px 8px; text-align: center; font-size: 12px; line-height: 1.25; }
+table.heat th.row { width: 150px; text-align: left; color: var(--text); white-space: nowrap; }
+table.heat td { text-align: center; padding: 8px 4px; border-radius: 4px; font-variant-numeric: tabular-nums; cursor: default; }
+table.heat td.best { font-weight: 700; outline: 2px solid var(--gold); outline-offset: -2px; }
+.legend { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--text-2); font-size: 12px; margin-top: 12px; }
+.legend .sw { display: inline-flex; }
+.legend .sw span { width: 28px; height: 10px; display: inline-block; }
+.legend .sw span:first-child { border-radius: 3px 0 0 3px; }
+.legend .sw span:last-child { border-radius: 0 3px 3px 0; }
+.legend .best-key { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--gold); border-radius: 3px; vertical-align: -3px; margin-right: 4px; }
+
+.notes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.note { padding: 16px; }
+.note h3 { margin: 0 0 6px; font-size: 15px; }
+.note p, .note li { color: var(--text-2); font-size: 14px; margin: 0; }
+.note ul { margin: 0; padding-left: 18px; }
+.note li + li { margin-top: 4px; }
+@media (max-width: 760px) { .notes { grid-template-columns: 1fr; } }
+
+pre.cite {
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+  padding: 14px; overflow-x: auto; font-size: 12.5px; margin: 0; color: var(--text);
+}
+.copy { font: inherit; font-size: 13px; font-weight: 600; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 5px 12px; cursor: pointer; }
+.copy:hover { border-color: var(--accent); }
+.byline { color: var(--text-3); font-size: 13px; margin-top: 14px; }
+.answer { margin-top: 24px; padding: 18px 20px; border-left: 5px solid var(--lime-line); }
+.answer h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-3); margin: 0 0 10px; }
+.answer ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 24px; }
+.answer li { font-size: 15px; color: var(--text-2); }
+.answer li b { color: var(--text); display: block; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+@media (max-width: 760px) { .answer ul { grid-template-columns: 1fr; } }
+.findings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.finding { padding: 16px; }
+.finding .num { font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--text-3); }
+.finding h3 { margin: 4px 0 6px; font-size: 16px; }
+.finding p { margin: 0; color: var(--text-2); font-size: 14px; }
+@media (max-width: 900px) { .findings { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .findings { grid-template-columns: 1fr; } }
+.lat { padding: 16px; }
+.lat-row { display: grid; grid-template-columns: 150px 1fr 150px; align-items: center; gap: 12px; padding: 6px 0; }
+.lat-row .name { font-weight: 600; font-size: 14px; }
+.lat-row .val { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--text-2); text-align: right; white-space: nowrap; }
+.lat-row .val b { color: var(--text); }
+.lat-track { position: relative; height: 16px; }
+.lat-axis { display: grid; grid-template-columns: 150px 1fr 150px; gap: 12px; color: var(--text-3); font-size: 12px; margin-top: 6px; }
+.lat-axis .ticks { position: relative; height: 14px; }
+.lat-axis .ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+@media (max-width: 640px) {
+  .lat-row { grid-template-columns: 1fr auto; grid-template-areas: "name val" "track track"; gap: 2px 8px; padding: 6px 0; }
+  .lat-row .name { grid-area: name; font-size: 13px; }
+  .lat-row .val { grid-area: val; font-size: 12px; }
+  .lat-row .lat-track { grid-area: track; }
+  .lat-axis { grid-template-columns: 1fr; }
+  .lat-axis > span { display: none; }
+  .lat-axis .ticks span:nth-child(2), .lat-axis .ticks span:nth-child(4) { display: none; }
+  .lat-axis .ticks span:first-child { transform: none; }
+  .lat-axis .ticks span:last-child { transform: translateX(-100%); }
+}
+.lat-desc { color: var(--text-2); font-size: 14px; margin: 0 0 12px; }
+.h2h { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 640px; }
+.h2h th, .h2h td { padding: 10px 12px; border-bottom: 1px solid var(--grid); text-align: left; }
+.h2h tbody tr:last-child td { border-bottom: 0; }
+.h2h th { color: var(--text-3); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+.h2h td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.verdict { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13px; }
+.verdict .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text); }
+.verdict.tie { color: var(--text-2); font-weight: 500; }
+.verdict.tie .dot { background: transparent; border: 1.5px solid var(--text-3); }
+details.acc { border-bottom: 1px solid var(--border); }
+details.acc:last-child { border-bottom: 0; }
+details.acc summary { cursor: pointer; list-style: none; padding: 14px 18px; font-weight: 600; display: flex; justify-content: space-between; gap: 12px; }
+details.acc summary::-webkit-details-marker { display: none; }
+details.acc summary::after { content: "+"; color: var(--text-3); font-weight: 400; font-size: 18px; line-height: 1; }
+details.acc[open] summary::after { content: "–"; }
+details.acc summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+details.acc .body { padding: 0 18px 16px; color: var(--text-2); font-size: 14px; }
+details.acc .body p { margin: 0 0 8px; }
+details.acc .body ul { margin: 0 0 8px; padding-left: 18px; }
+details.acc .body li + li { margin-top: 4px; }
+table.mini { border-collapse: collapse; font-size: 13px; width: 100%; margin: 6px 0 8px; }
+table.mini th, table.mini td { padding: 6px 10px; border-bottom: 1px solid var(--grid); text-align: left; white-space: nowrap; }
+table.mini th { color: var(--text-3); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+table.mini td.num, table.mini th.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.mini tr.total td { font-weight: 700; color: var(--text); }
+.cta { margin-top: 40px; padding: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+.cta p { margin: 0; color: var(--text-2); }
+.cta p b { color: var(--text); }
+.cta a.btn { padding: 9px 18px; border-radius: 999px; background: var(--lime); color: var(--on-lime); font-weight: 600; font-size: 14px; }
+.cta a.btn:hover { text-decoration: none; opacity: .9; }
+footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border); color: var(--text-3); font-size: 13px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; vertical-align: 0; flex: none; }
+.acc-cell { display: flex; align-items: center; gap: 10px; justify-content: flex-end; }
+.acc-cell strong { min-width: 48px; text-align: right; }
+.view[hidden] { display: none; }
+.tier-legend { display: flex; gap: 14px; flex-wrap: wrap; color: var(--text-2); font-size: 12px; margin: 10px 2px 0; }
+.tier-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.tier-legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+table.heat th.col { white-space: normal; }
+.scatter svg { width: 100%; min-width: 620px; height: auto; display: block; overflow: visible; }
+#scatter-mcq, #scatter-tool { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.scatter .pt-label { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+.frontier { fill: none; stroke: var(--text-3); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.chart-stack { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+#mcq-board .model, #tool-board .model { min-width: 0; white-space: nowrap !important; }
+#mcq-board th, #mcq-board td, #tool-board th, #tool-board td { padding: 11px 9px; }
+#mcq-board .bar, #tool-board .bar { width: 100px; }
+</style>
+</head>
+
+<body>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Open benchmark · Version 1.0</div>
+  <h1>Bangla LLM Leaderboard</h1>
+  <p class="lede">Which large language model works best in Bangla? We gave <b>13 hosted LLMs</b> the same <b>2,050 Bangla exam questions</b> and <b>300 Bangla function-calling cases</b>, and measured accuracy, latency and cost.</p>
+  <div class="links">
+    <a href="https://riverborn.com/research/bangla-llm-benchmark" target="_blank" rel="noopener">📈 Full interactive report</a>
+    <a href="https://huggingface.co/datasets/riverborn/bangla-llm-benchmark-results" target="_blank" rel="noopener">📊 Results dataset</a>
+    <a href="https://github.com/riverbornai/bangla-llm-benchmark" target="_blank" rel="noopener">💻 Code and method</a>
+    <a href="https://huggingface.co/datasets/samanjoy2/BnMMLU" target="_blank" rel="noopener">📚 BnMMLU questions (gated)</a>
+    <a href="https://riverborn.com" target="_blank" rel="noopener">🏢 Riverborn</a>
+  </div>
+  <div class="byline" id="byline"></div>
+</header>
+
+<div class="stats" id="stats"></div>
+
+<div class="card answer">
+  <h2>The short answer</h2>
+  <ul id="short-answer"></ul>
+</div>
+
+<section>
+  <h2>Key findings</h2>
+  <p class="hint">Brackets show the 95% confidence interval. Two results whose intervals overlap are statistically tied.</p>
+  <div class="findings">
+    <div class="card finding"><div class="num">01</div><h3>Gemini leads MCQ</h3><p><code>gemini-4-argon</code> (high) leads at 86.1% [84.5–87.5]. 4 other configurations are statistically tied with it.</p></div>
+    <div class="card finding"><div class="num">02</div><h3>Same accuracy, less cost</h3><p><code>gemini-4-argon</code> (medium) is tied with the leader at 85.5%, for $2.07 per run instead of $11.11: 5.4× cheaper.</p></div>
+    <div class="card finding"><div class="num">03</div><h3>Effort buys little on MCQ</h3><p>A higher effort gives <code>gemini-3.8-flash</code> +0.2 points for 2.2× the cost, and <code>grok-4.7</code> −0.2 points for 2.1×.</p></div>
+    <div class="card finding"><div class="num">04</div><h3>Bengali separates models</h3><p>Scores in the Bengali category span 34.7% to 85.8%. <code>claude-haiku-5-5</code> and <code>glm-5.3-flash</code> are weakest.</p></div>
+    <div class="card finding"><div class="num">05</div><h3>Claude Sonnet leads tool calls</h3><p><code>claude-sonnet-5-5</code> leads at 98.3% [96.2–99.3] with the lowest p95 latency (4.43 s). 5 others are statistically tied.</p></div>
+    <div class="card finding"><div class="num">06</div><h3>Complex requests are hardest</h3><p>On <code>ultra_complex</code> (24 cases), scores run from 100% (<code>gemini-4-argon</code>) to 29.2% (<code>gpt-6-luna</code>). Every OpenAI model is below 50%.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Leaderboard</h2>
+  <p class="hint" id="board-hint"></p>
+  <div class="tabs" role="tablist" aria-label="View">
+    <button role="tab" aria-selected="true" data-view="mcq">MCQ</button>
+    <button role="tab" aria-selected="false" data-view="mcqcat">MCQ by category</button>
+    <button role="tab" aria-selected="false" data-view="tool">Tool calls</button>
+    <button role="tab" aria-selected="false" data-view="cost">Cost</button>
+  </div>
+  <div class="view" id="view-mcq">
+    <div class="card scroll"><table class="board" id="mcq-board"></table></div>
+    <div class="tier-legend" id="mcq-legend"></div>
+    <p class="hint" style="margin-top:10px">Accuracy is over all 2,050 questions, so a failed API call counts as wrong. Random guessing scores 25%. <code>claude-fable-5-1</code> was not run on MCQ because its cost did not fit our budget.</p>
+  </div>
+  <div class="view" id="view-mcqcat" hidden>
+    <div class="card scroll" style="padding:10px"><table class="heat" id="mcq-heat"></table></div>
+    <div class="legend" id="mcq-heat-legend"></div>
+    <p class="hint" style="margin-top:10px">Rows follow the MCQ ranking. Categories have 150 to 600 questions, so the smaller ones (Bengali, Technology) have wider intervals.</p>
+  </div>
+  <div class="view" id="view-tool" hidden>
+    <div class="card scroll"><table class="board" id="tool-board"></table></div>
+    <div class="tier-legend" id="tool-legend"></div>
+    <p class="hint" style="margin-top:10px"><b>The true score lies between strict and judged accuracy.</b> For 55–61 cases per model, the right answer depends on wording. Simple heuristics scored them, not an LLM judge. Judged accuracy counts them as passed when the heuristic agreed; strict accuracy counts them all as failed. The cases were generated with <code>claude-sonnet-5-5</code>, which may favour Claude models.</p>
+  </div>
+  <div class="view" id="view-cost" hidden>
+    <div class="chart-stack">
+      <div class="card chart-card scatter"><h3>MCQ: accuracy against cost per run</h3><p>Cost on a log scale. Upper left is better. The dashed line joins the configurations that no cheaper one matches on accuracy. Hover a point for details.</p><div id="scatter-mcq"></div></div>
+      <div class="card chart-card scatter"><h3>Tool calls: accuracy against cost per run</h3><p>Cost on a log scale. Upper left is better. The dashed line joins the models that no cheaper one matches on accuracy.</p><div id="scatter-tool"></div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Tool calls by category</h2>
+  <p class="hint">Accuracy (%) for each of the 29 categories, with the number of cases. Columns follow the tool-call ranking. Light cells are 100%; darker cells mark more misses. Hover a cell for the count. Categories with fewer than about 10 cases are noisy: read them as signals, not rankings.</p>
+  <div class="card scroll" style="padding:10px"><table class="heat" id="tool-heat"></table></div>
+  <div class="legend" id="tool-heat-legend"></div>
+</section>
+
+<section>
+  <h2>Method</h2>
+  <p class="hint">The full details are in the <a href="https://github.com/riverbornai/bangla-llm-benchmark#methodology" target="_blank" rel="noopener">GitHub README</a>.</p>
+  <div class="card">
+    <details class="acc" open>
+      <summary>Test set</summary>
+      <div class="body">
+        <p><b>MCQ:</b> 2,050 Bangla multiple-choice questions, 50 from each of 41 subjects, in 6 categories. They come from the <code>hard</code> subset of <a href="https://huggingface.co/datasets/samanjoy2/BnMMLU" target="_blank" rel="noopener">BnMMLU</a>. We drew a 10,000-question sample (at least 50 per subject, seed 42), then 50 questions at random from each subject. The question IDs are not published, so a rerun draws a new set with the same design. BnMMLU is gated: request access on Hugging Face, and the authors must approve it. No question text is published here.</p>
+        <div class="scroll"><table class="mini">
+          <thead><tr><th>Category</th><th class="num">Subjects</th><th class="num">Questions</th></tr></thead>
+          <tbody>
+            <tr><td>Sciences</td><td class="num">12</td><td class="num">600</td></tr>
+            <tr><td>Bengali</td><td class="num">3</td><td class="num">150</td></tr>
+            <tr><td>Math &amp; Logic</td><td class="num">6</td><td class="num">300</td></tr>
+            <tr><td>Technology</td><td class="num">3</td><td class="num">150</td></tr>
+            <tr><td>Business &amp; Economics</td><td class="num">7</td><td class="num">350</td></tr>
+            <tr><td>Humanities &amp; Social</td><td class="num">10</td><td class="num">500</td></tr>
+            <tr class="total"><td>Total</td><td class="num">41</td><td class="num">2,050</td></tr>
+          </tbody>
+        </table></div>
+        <p><b>Tool calls:</b> 300 Bangla requests in 29 categories, with tool definitions such as send money, check balance and weather. They cover Bangla digits, number words, dates, romanized and code-mixed text, missing information, safety and multi-turn requests. The cases are in the <a href="https://github.com/riverbornai/bangla-llm-benchmark/tree/main/tools-test" target="_blank" rel="noopener">GitHub repository</a>.</p>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>Metrics</summary>
+      <div class="body">
+        <ul>
+          <li><b>MCQ accuracy:</b> correct answers ÷ all 2,050 questions. A failed API call counts as wrong. The 95% CI is a Wilson score interval.</li>
+          <li><b>Tool-call accuracy:</b> correct cases ÷ 300, as judged by the scorer, with the interval from the report. <b>Strict accuracy</b> counts every case the scorer could not judge as a failure.</li>
+          <li><b>Latency:</b> time from sending the request to receiving the full reply, including the network round trip and thinking time. Tables show p95.</li>
+          <li><b>Cost per run:</b> list price per 1M input and output tokens, applied to the tokens one full run used.</li>
+        </ul>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>Setup</summary>
+      <div class="body">
+        <ul>
+          <li><b>Prompts:</b> every model got the same system prompt and question format. The model answers each MCQ with one letter (A–D).</li>
+          <li><b>Settings:</b> temperature 0 where the provider accepts it, not sent otherwise. MCQ tested several effort levels for some models. Tool calls ran each model once at medium effort; <code>glm-5.3</code> and <code>glm-5.3-flash</code> have no medium level and always run at high.</li>
+          <li><b>Scoring:</b> tool calls are scored offline, mostly by exact checks of the tool name and arguments.</li>
+          <li><b>Environment:</b> Google Cloud Run in <code>us-central1</code> (Iowa, United States), between 26 October and 15 November 2026. Each configuration was run once. MCQ runs used 1 to 100 parallel workers; every tool-call run used 4.</li>
+        </ul>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>Limitations</summary>
+      <div class="body">
+        <ul>
+          <li><b>Generator bias:</b> the tool-call cases were generated with <code>claude-sonnet-5-5</code>, which ranks first on tool calls.</li>
+          <li><b>Heuristic scoring:</b> no LLM judge checked the 55–61 wording-dependent tool-call cases per model.</li>
+          <li><b>Hard subset:</b> accuracies are lower than on the full BnMMLU. Its card calls it a preliminary version.</li>
+          <li><b>One run per configuration:</b> run-to-run variance is unknown.</li>
+          <li><b>Latency</b> depends on our setup: the network distance from <code>us-central1</code> and the number of parallel workers.</li>
+          <li><b>A snapshot:</b> providers update their models and prices often. Run the benchmark again before you make a purchase decision.</li>
+        </ul>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>Conflict of interest</summary>
+      <div class="body">
+        <p>Riverborn Limited designed, ran and funded this benchmark, and paid for all API usage. We have no commercial relationship with any provider that we tested: we are not a partner, reseller or investor of any of them. No provider sponsored or reviewed this benchmark before publication.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section>
+  <h2>FAQ</h2>
+  <div class="card">
+    <details class="acc">
+      <summary>What is the best LLM for Bangla?</summary>
+      <div class="body"><p>On Bangla exam questions, Google <code>gemini-4-argon</code> (high effort) scored highest at 86.1%, with <code>gemini-3.8-flash</code> and <code>gemini-4-argon</code> (medium) statistically tied. On Bangla tool calls, Anthropic <code>claude-sonnet-5-5</code> scored highest at 98.3%.</p></div>
+    </details>
+    <details class="acc">
+      <summary>What is the cheapest LLM for Bangla?</summary>
+      <div class="body"><p>OpenAI <code>gpt-6-luna</code> had the cheapest runs: $0.19 for all 2,050 MCQ questions (78.1% accuracy) and $0.10 for all 300 tool calls (91.3%).</p></div>
+    </details>
+    <details class="acc">
+      <summary>Can I see the questions?</summary>
+      <div class="body"><p>Not here. The MCQ questions come from <a href="https://huggingface.co/datasets/samanjoy2/BnMMLU" target="_blank" rel="noopener">BnMMLU</a>, a gated dataset. Request access on Hugging Face; the authors must approve it. The 300 tool-call cases are in the <a href="https://github.com/riverbornai/bangla-llm-benchmark/tree/main/tools-test" target="_blank" rel="noopener">GitHub repository</a>.</p></div>
+    </details>
+    <details class="acc">
+      <summary>Can I reproduce the results?</summary>
+      <div class="body"><p>Yes. The <a href="https://github.com/riverbornai/bangla-llm-benchmark" target="_blank" rel="noopener">repository</a> has the runners, the configs, the scoring code and a script that builds a new 2,050-question set from BnMMLU. Add your API keys and run it.</p></div>
+    </details>
+  </div>
+</section>
+
+<div class="card cta">
+  <p><b>Want the full picture?</b> The interactive report has a model recommender, head-to-head comparisons and the full methodology.</p>
+  <a class="btn" href="https://riverborn.com/research/bangla-llm-benchmark" target="_blank" rel="noopener">Open the full report</a>
+</div>
+
+<section>
+  <h2>Cite</h2>
+  <p class="hint">If you use these results, cite the benchmark and the <a href="https://huggingface.co/datasets/samanjoy2/BnMMLU" target="_blank" rel="noopener">BnMMLU dataset</a>. DOI (all versions): <a href="https://doi.org/10.5281/zenodo.24728386" target="_blank" rel="noopener">10.5281/zenodo.24728386</a>.</p>
+  <pre class="cite" id="bibtex">@software{riverborn2026banglallm,
+  title     = {Bangla LLM Benchmark: Hosted Large Language Models on Bangla MCQ (BnMMLU) and Function Calling},
+  author    = {{Riverborn Limited}},
+  publisher = {Zenodo},
+  year      = {2026},
+  doi       = {10.5281/zenodo.24728386},
+  url       = {https://doi.org/10.5281/zenodo.24728386},
+  note      = {https://github.com/riverbornai/bangla-llm-benchmark}
+}</pre>
+  <p style="margin-top:10px"><button class="copy" id="copy-bib">Copy BibTeX</button></p>
+</section>
+
+<footer>
+  <span><a href="https://riverborn.com/research/bangla-llm-benchmark" target="_blank" rel="noopener">Full report</a> · Research by <a href="https://riverborn.com" target="_blank" rel="noopener">Riverborn Limited</a>, Dhaka, Bangladesh · <a href="mailto:hello@riverborn.com">hello@riverborn.com</a></span>
+  <span>Results: CC BY 4.0 · Code: MIT</span>
+</footer>
+</div>
+
+<div class="tooltip" id="tip" role="tooltip"></div>
+
+<script>
+const DATA = __BENCHMARK_DATA__;
+
+const pct = v => (v == null ? "n/a" : (v * 100).toFixed(1) + "%");
+const sec = v => (v == null ? "n/a" : v.toFixed(2) + " s");
+const usd = v => (v == null ? "n/a" : "$" + v.toFixed(2));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* Colours from riverborn.com research pages. */
+const TONES = [["Best", "#16a34a"], ["Good", "#2a78d6"], ["OK", "#f59e0b"], ["Weak", "#c85134"]];
+const VENDOR = { "Google": "#2a78d6", "Anthropic": "#d97757", "OpenAI": "#10a37f", "xAI": "#4b5563", "Zhipu AI": "#8e44ad" };
+const mcqTone = (v, best) => (v === best ? 0 : v >= 0.84 ? 1 : v >= 0.8 ? 2 : 3);
+const toolTone = (v, best) => (v === best ? 0 : v >= 0.95 ? 1 : v >= 0.935 ? 2 : 3);
+const dot = p => `<span class="dot" style="background:${VENDOR[p] || "#888"}"></span>`;
+const label = r => (r.thinking === "off" ? `${r.model} (${r.effort}, thinking off)` : `${r.model} (${r.effort})`);
+
+/* ---------- Tooltip ---------- */
+const tip = document.getElementById("tip");
+function showTip(html, x, y) {
+  tip.innerHTML = html;
+  tip.style.opacity = 1;
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let left = x + 14, top = y + 14;
+  if (left + w > window.innerWidth - 8) left = x - w - 14;
+  if (top + h > window.innerHeight - 8) top = y - h - 14;
+  tip.style.left = Math.max(8, left) + "px";
+  tip.style.top = Math.max(8, top) + "px";
+}
+function hideTip() { tip.style.opacity = 0; }
+function bindTips(root, sel, html) {
+  root.querySelectorAll(sel).forEach(el => {
+    const h = html(el);
+    el.addEventListener("mousemove", e => showTip(h, e.clientX, e.clientY));
+    el.addEventListener("mouseleave", hideTip);
+  });
+}
+
+/* ---------- Header, tiles, short answer ---------- */
+function renderTop() {
+  const m = DATA.mcq_leaderboard[0], t = DATA.tool_leaderboard[0];
+  const models = new Set([...DATA.mcq_leaderboard, ...DATA.tool_leaderboard].map(r => r.model)).size;
+  document.getElementById("byline").textContent = `By Riverborn Limited · Tested ${DATA.tested} · v1.0`;
+  const tiles = [
+    ["Best MCQ accuracy", pct(m.accuracy), label(m)],
+    ["Best tool-call accuracy", pct(t.accuracy), t.model],
+    ["Test set", DATA.mcq_questions.toLocaleString(), `exam questions + ${DATA.tool_cases} tool-call cases`],
+    ["Models", models, `from ${new Set(DATA.tool_leaderboard.map(r => r.provider)).size} providers`],
+  ];
+  document.getElementById("stats").innerHTML = tiles.map(([l, v, s]) =>
+    `<div class="stat"><div class="label">${l}</div><div class="value">${v}</div><div class="sub">${esc(s)}</div></div>`).join("");
+
+  const tied = DATA.mcq_leaderboard.filter(r => r.accuracy_ci_high >= m.accuracy_ci_low);
+  const value = [...tied].sort((a, b) => a.cost_usd - b.cost_usd)[0];
+  const cheapMcq = [...DATA.mcq_leaderboard].sort((a, b) => a.cost_usd - b.cost_usd)[0];
+  const cheapTool = [...DATA.tool_leaderboard].sort((a, b) => a.cost_usd - b.cost_usd)[0];
+  const items = [
+    ["Most accurate on MCQ", `${m.provider} <code>${esc(label(m))}</code> at ${pct(m.accuracy)}`],
+    ["Same MCQ accuracy for less", `<code>${esc(label(value))}</code> is tied at ${pct(value.accuracy)} for ${usd(value.cost_usd)} per run, ${(m.cost_usd / value.cost_usd).toFixed(1)}× cheaper`],
+    ["Most accurate on tool calls", `${t.provider} <code>${esc(t.model)}</code> at ${pct(t.accuracy)}, with the lowest p95 latency (${sec(t.latency_p95_s)})`],
+    ["Cheapest", `<code>${esc(cheapMcq.model)}</code>: ${usd(cheapMcq.cost_usd)} per MCQ run, ${usd(cheapTool.cost_usd)} per tool-call run`],
+  ];
+  document.getElementById("short-answer").innerHTML = items.map(([k, v]) => `<li><b>${k}</b>${v}</li>`).join("");
+}
+
+/* ---------- Leaderboards ---------- */
+function ciBar(v, lo, hi, color) {
+  const w = 100, h = 14, x = f => f * w;
+  return `<svg width="${w}" height="${h}" aria-hidden="true">
+    <rect x="0" y="3" width="${w}" height="8" rx="4" fill="var(--grid)"/>
+    <rect x="0" y="3" width="${Math.max(x(v), 4)}" height="8" rx="4" fill="${color}"/>
+    <line x1="${x(lo)}" x2="${x(hi)}" y1="7" y2="7" stroke="var(--whisker)" stroke-width="1.5"/>
+    <line x1="${x(lo)}" x2="${x(lo)}" y1="3" y2="11" stroke="var(--whisker)" stroke-width="1.5"/>
+    <line x1="${x(hi)}" x2="${x(hi)}" y1="3" y2="11" stroke="var(--whisker)" stroke-width="1.5"/>
+  </svg>`;
+}
+
+const BOARDS = {
+  mcq: {
+    rows: () => DATA.mcq_leaderboard, tone: mcqTone, table: "mcq-board",
+    lead: [
+      { label: "Model", html: r => `<code>${esc(r.model)}</code>`, cls: "model" },
+      { label: "Thinking", html: r => r.thinking },
+      { label: "Effort", html: r => r.effort },
+    ],
+    cols: [
+      { key: "api_errors", label: "API errors", fmt: r => (r.api_errors ? `${r.api_errors} (${(r.api_errors / r.questions * 100).toFixed(1)}%)` : "0") },
+      { key: "latency_p95_s", label: "p95 latency", fmt: r => sec(r.latency_p95_s) },
+      { key: "cost_usd", label: "Cost per run", fmt: r => usd(r.cost_usd) },
+    ],
+  },
+  tool: {
+    rows: () => DATA.tool_leaderboard, tone: toolTone, table: "tool-board",
+    lead: [
+      { label: "Model", html: r => `<code>${esc(r.model)}</code>`, cls: "model" },
+      { label: "Effort", html: r => r.effort },
+    ],
+    cols: [
+      { key: "strict_accuracy", label: "Strict", fmt: r => pct(r.strict_accuracy), desc: true },
+      { key: "api_errors", label: "API errors", fmt: r => (r.api_errors ? `${r.api_errors} (${(r.api_errors / r.cases * 100).toFixed(1)}%)` : "0") },
+      { key: "latency_p95_s", label: "p95 latency", fmt: r => sec(r.latency_p95_s) },
+      { key: "cost_usd", label: "Cost per run", fmt: r => usd(r.cost_usd) },
+    ],
+  },
+};
+const sortState = { mcq: { key: "accuracy", dir: -1 }, tool: { key: "accuracy", dir: -1 } };
+
+function renderBoard(name) {
+  const cfg = BOARDS[name], st = sortState[name];
+  const all = cfg.rows();
+  const best = Math.max(...all.map(r => r.accuracy));
+  const rows = [...all].sort((a, b) => ((a[st.key] - b[st.key]) * st.dir) || (a.rank - b.rank));
+  const arrow = key => (st.key === key ? `<span class="arrow">${st.dir > 0 ? "↑" : "↓"}</span>` : "");
+  const head = `<thead><tr><th>#</th><th>Provider</th>${cfg.lead.map(c => `<th>${c.label}</th>`).join("")}
+    <th class="num sortable" data-key="accuracy" data-desc="1">Accuracy [95% CI]${arrow("accuracy")}</th>
+    ${cfg.cols.map(c => `<th class="num sortable" data-key="${c.key}" ${c.desc ? 'data-desc="1"' : ""}>${c.label}${arrow(c.key)}</th>`).join("")}</tr></thead>`;
+  const body = rows.map(r => {
+    const color = TONES[cfg.tone(r.accuracy, best)][1];
+    return `<tr>
+      <td class="rank ${r.rank <= 3 ? "top" : ""}">${r.rank}</td>
+      <td class="prov">${dot(r.provider)}${esc(r.provider)}</td>
+      ${cfg.lead.map(c => `<td class="${c.cls || ""}">${c.html(r)}</td>`).join("")}
+      <td class="num"><div class="acc-cell"><strong>${pct(r.accuracy)}</strong><span class="ci">[${(r.accuracy_ci_low * 100).toFixed(1)}–${(r.accuracy_ci_high * 100).toFixed(1)}]</span><span class="bar">${ciBar(r.accuracy, r.accuracy_ci_low, r.accuracy_ci_high, color)}</span></div></td>
+      ${cfg.cols.map(c => `<td class="num">${c.fmt(r)}</td>`).join("")}</tr>`;
+  }).join("");
+  const table = document.getElementById(cfg.table);
+  table.innerHTML = head + `<tbody>${body}</tbody>`;
+  table.querySelectorAll("th.sortable").forEach(th => th.addEventListener("click", () => {
+    const key = th.dataset.key;
+    if (st.key === key) st.dir *= -1; else { st.key = key; st.dir = th.dataset.desc ? -1 : 1; }
+    renderBoard(name);
+  }));
+}
+function renderLegends() {
+  const html = TONES.map(([l, c]) => `<span><i style="background:${c}"></i>${l}</span>`).join("") +
+    `<span style="margin-left:8px">Bars run from 0 to 100%. The thin line is the 95% CI.</span>`;
+  document.getElementById("mcq-legend").innerHTML = html;
+  document.getElementById("tool-legend").innerHTML = html;
+}
+
+/* ---------- Heatmaps ---------- */
+const BINS = [0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0];
+const BIN_LABELS = ["<40%", "40–50%", "50–60%", "60–70%", "70–80%", "80–90%", "90–<100%", "100%"];
+function seq() { return getComputedStyle(document.documentElement).getPropertyValue("--seq").split(",").map(s => s.trim()); }
+function inkFlip() { return parseInt(getComputedStyle(document.documentElement).getPropertyValue("--seq-ink-flip"), 10); }
+function isDark() {
+  const t = document.documentElement.dataset.theme;
+  return t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+}
+function binOf(v) { let i = 0; while (i < BINS.length && v >= BINS[i] - 1e-9) i++; return i; }
+function cellStyle(v, reverse = false) {
+  const ramp = seq(), b = reverse ? BINS.length - binOf(v) : binOf(v);
+  const ink = b >= inkFlip() ? (isDark() ? "#0b0b0b" : "#ffffff") : "var(--text)";
+  return `background:${ramp[b]};color:${ink}`;
+}
+function heatLegend(id, reverse = false) {
+  const ramp = seq();
+  const ends = reverse ? [BIN_LABELS[BIN_LABELS.length - 1], BIN_LABELS[0]] : [BIN_LABELS[0], BIN_LABELS[BIN_LABELS.length - 1]];
+  document.getElementById(id).innerHTML =
+    `<span>Accuracy</span><span class="sw">${ramp.map(c => `<span style="background:${c}"></span>`).join("")}</span>
+     <span>${ends[0]} to ${ends[1]}</span>` +
+    (reverse ? `<span style="margin-left:12px">Darker cells mark more misses.</span>` : `<span style="margin-left:12px"><span class="best-key"></span>Best in column</span>`);
+}
+
+function renderMcqHeat() {
+  const cats = Object.keys(DATA.mcq_categories);
+  const cell = {};
+  DATA.mcq_by_category.forEach(d => { cell[d.config_id + "|" + d.category] = d.accuracy; });
+  const best = Object.fromEntries(cats.map(c => [c, Math.max(...DATA.mcq_leaderboard.map(r => cell[r.config_id + "|" + c]))]));
+  const head = `<thead><tr><th class="row">Model (effort)</th>${cats.map(c => `<th class="col">${esc(c)}<br><span style="font-weight:400;color:var(--text-3)">${DATA.mcq_categories[c]} q.</span></th>`).join("")}</tr></thead>`;
+  const body = DATA.mcq_leaderboard.map(r => `<tr><th class="row">${dot(r.provider)}${esc(label(r))}</th>${cats.map(c => {
+    const v = cell[r.config_id + "|" + c];
+    return `<td class="${v === best[c] ? "best" : ""}" style="${cellStyle(v)}" data-m="${esc(label(r))}" data-c="${esc(c)}" data-v="${v}">${pct(v)}</td>`;
+  }).join("")}</tr>`).join("");
+  const table = document.getElementById("mcq-heat");
+  table.innerHTML = head + `<tbody>${body}</tbody>`;
+  table.style.minWidth = "860px";
+  table.querySelectorAll("th.row").forEach(th => { th.style.width = "250px"; });
+  bindTips(table, "td[data-v]", td => `<b>${td.dataset.m}</b><br>${td.dataset.c}: ${pct(+td.dataset.v)}`);
+  heatLegend("mcq-heat-legend");
+}
+
+const prettyCat = c => c.replace(/_/g, " ").replace(/^./, s => s.toUpperCase());
+function renderToolHeat() {
+  const models = DATA.tool_leaderboard;
+  const cats = [...new Set(DATA.tool_by_category.map(d => d.category))];
+  const cell = {};
+  DATA.tool_by_category.forEach(d => { cell[d.category + "|" + d.model] = d; });
+  const head = `<thead><tr><th class="row">Category (cases)</th>${models.map(m => `<th class="col">${dot(m.provider)}<br>${esc(m.model)}</th>`).join("")}</tr></thead>`;
+  const body = cats.map(c => {
+    const vals = models.map(m => cell[c + "|" + m.model]);
+    return `<tr><th class="row">${esc(prettyCat(c))} (${vals[0].cases})</th>${vals.map(d =>
+      `<td style="${cellStyle(d.accuracy, true)}" data-m="${esc(d.model)}" data-c="${esc(prettyCat(c))}" data-k="${d.correct}/${d.cases}" data-v="${d.accuracy}">${Math.round(d.accuracy * 100)}</td>`).join("")}</tr>`;
+  }).join("");
+  const table = document.getElementById("tool-heat");
+  table.innerHTML = head + `<tbody>${body}</tbody>`;
+  table.style.minWidth = "1020px";
+  table.style.fontSize = "12px";
+  table.querySelectorAll("th.row").forEach(th => { th.style.width = "190px"; });
+  table.querySelectorAll("th.col").forEach(th => { th.style.fontSize = "11px"; th.style.fontWeight = "500"; });
+  bindTips(table, "td[data-v]", td => `<b>${td.dataset.m}</b><br>${td.dataset.c}: ${td.dataset.k} (${pct(+td.dataset.v)})`);
+  heatLegend("tool-heat-legend", true);
+}
+
+/* ---------- Cost scatter ---------- */
+function frontier(rows) {
+  const sorted = [...rows].sort((a, b) => a.cost_usd - b.cost_usd || b.accuracy - a.accuracy);
+  const out = [];
+  let bestAcc = -1;
+  sorted.forEach(r => { if (r.accuracy > bestAcc) { out.push(r); bestAcc = r.accuracy; } });
+  return out;
+}
+function renderScatter(id, rows, name) {
+  const W = 760, H = 360, m = { t: 16, r: 150, b: 44, l: 52 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const costs = rows.map(r => r.cost_usd);
+  const lx0 = Math.floor(Math.log10(Math.min(...costs))), lx1 = Math.ceil(Math.log10(Math.max(...costs)));
+  const accs = rows.map(r => r.accuracy);
+  const y0 = Math.floor(Math.min(...accs) * 20) / 20, y1 = Math.min(1, Math.ceil(Math.max(...accs) * 20) / 20);
+  const x = v => m.l + (Math.log10(v) - lx0) / (lx1 - lx0) * iw;
+  const y = v => m.t + ih - (v - y0) / (y1 - y0) * ih;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${name}: accuracy against cost per run">`;
+  for (let v = y0; v <= y1 + 1e-9; v += 0.05) {
+    svg += `<line class="gridline" x1="${m.l}" x2="${m.l + iw}" y1="${y(v)}" y2="${y(v)}"/><text class="lbl" x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${Math.round(v * 100)}%</text>`;
+  }
+  svg += `<line class="baseline" x1="${m.l}" x2="${m.l + iw}" y1="${m.t + ih}" y2="${m.t + ih}"/>`;
+  for (let e = lx0; e <= lx1; e++) {
+    const v = Math.pow(10, e);
+    svg += `<text class="lbl" x="${x(v)}" y="${m.t + ih + 18}" text-anchor="middle">$${v >= 1 ? v.toFixed(0) : v.toFixed(e < -1 ? 2 : 1)}</text>`;
+  }
+  svg += `<text class="axis-title" x="${m.l + iw / 2}" y="${H - 6}" text-anchor="middle">Cost per run, USD (log scale)</text>`;
+  svg += `<text class="axis-title" transform="translate(14 ${m.t + ih / 2}) rotate(-90)" text-anchor="middle">Accuracy</text>`;
+  const front = frontier(rows);
+  svg += `<polyline class="frontier" points="${front.map(r => `${x(r.cost_usd)},${y(r.accuracy)}`).join(" ")}"/>`;
+  const onFront = new Set(front);
+  const placed = front.map(r => ({ r, px: x(r.cost_usd), py: y(r.accuracy), ly: y(r.accuracy) + 4 })).sort((a, b) => a.py - b.py);
+  for (let i = 1; i < placed.length; i++) {
+    for (let j = 0; j < i; j++) {
+      const a = placed[j], b = placed[i];
+      if (Math.abs(a.px - b.px) < 150 && Math.abs(a.ly - b.ly) < 15) b.ly = a.ly + 15;
+    }
+  }
+  rows.forEach((r, i) => {
+    svg += `<circle cx="${x(r.cost_usd)}" cy="${y(r.accuracy)}" r="6" fill="${VENDOR[r.provider]}" stroke="var(--surface)" stroke-width="2" opacity="${onFront.has(r) ? 1 : 0.55}"/>`;
+  });
+  placed.forEach(p => {
+    svg += `<text class="pt-label" x="${p.px + 10}" y="${p.ly}">${esc(p.r.thinking ? label(p.r) : p.r.model)}</text>`;
+  });
+  rows.forEach((r, i) => { svg += `<circle class="pt-hit" cx="${x(r.cost_usd)}" cy="${y(r.accuracy)}" r="12" data-i="${i}"/>`; });
+  svg += `</svg>`;
+  const host = document.getElementById(id);
+  host.innerHTML = svg;
+  bindTips(host, ".pt-hit", el => {
+    const r = rows[+el.dataset.i];
+    return `<b>${esc(r.provider)}</b> · <code>${esc(r.thinking ? label(r) : r.model)}</code><br>Accuracy ${pct(r.accuracy)} · cost ${usd(r.cost_usd)} per run`;
+  });
+}
+
+/* ---------- Tabs ---------- */
+const HINTS = {
+  mcq: "Ranked by accuracy over 2,050 questions. Higher is better. Brackets show the 95% confidence interval. Click a column to sort.",
+  mcqcat: "Accuracy for each configuration in each of the 6 subject categories. Hover a cell for details.",
+  tool: "Ranked by judged accuracy over 300 cases. Higher is better. Brackets show the 95% confidence interval. Click a column to sort.",
+  cost: "Cost of one full run against accuracy. A higher price did not buy higher Bangla accuracy here.",
+};
+function showView(v) {
+  document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-selected", b.dataset.view === v));
+  document.querySelectorAll(".view").forEach(el => { el.hidden = el.id !== "view-" + v; });
+  document.getElementById("board-hint").textContent = HINTS[v];
+}
+document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => showView(b.dataset.view)));
+
+document.getElementById("copy-bib").addEventListener("click", e => {
+  const text = document.getElementById("bibtex").textContent;
+  const done = () => { e.target.textContent = "Copied"; setTimeout(() => (e.target.textContent = "Copy BibTeX"), 1500); };
+  try { navigator.clipboard.writeText(text).then(done, () => {}); } catch (err) { /* clipboard not available */ }
+});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { renderMcqHeat(); renderToolHeat(); });
+
+renderTop(); renderBoard("mcq"); renderBoard("tool"); renderLegends(); renderMcqHeat(); renderToolHeat();
+renderScatter("scatter-mcq", DATA.mcq_leaderboard, "MCQ"); renderScatter("scatter-tool", DATA.tool_leaderboard, "Tool calls");
+showView("mcq");
+</script>
+</body>
+</html>
