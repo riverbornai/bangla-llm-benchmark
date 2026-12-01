@@ -10,6 +10,7 @@
 ![Tested: Oct-Nov 2026](https://img.shields.io/badge/tested-Oct%E2%80%93Nov%202026-eda100)
 [![License: MIT](https://img.shields.io/badge/license-MIT-e87ba4)](LICENSE)
 [![Research by Riverborn Limited](https://img.shields.io/badge/research%20by-Riverborn%20Limited-0b0b0b)](https://riverborn.com)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24728386.svg)](https://doi.org/10.5281/zenodo.24728386)
 
 **A benchmark of 13 hosted large language models (LLMs) on Bangla: 2,050
 multiple-choice exam questions (MCQ) in 6 subject categories, and 300
@@ -660,11 +661,16 @@ If you use this benchmark, please cite it using [`CITATION.cff`](CITATION.cff)
 (GitHub's "Cite this repository" button) and also cite the
 [BnMMLU dataset](https://huggingface.co/datasets/samanjoy2/BnMMLU).
 
+DOI (all versions): [10.5281/zenodo.24728386](https://doi.org/10.5281/zenodo.24728386)
+
 ```bibtex
 @software{riverborn2026banglallm,
   title     = {Bangla LLM Benchmark: Hosted Large Language Models on Bangla MCQ (BnMMLU) and Function Calling},
   author    = {{Riverborn Limited}},
+  publisher = {Zenodo},
   year      = {2026},
-  url       = {https://github.com/riverbornai/bangla-llm-benchmark}
+  doi       = {10.5281/zenodo.24728386},
+  url       = {https://doi.org/10.5281/zenodo.24728386},
+  note      = {https://github.com/riverbornai/bangla-llm-benchmark}
 }
 ```

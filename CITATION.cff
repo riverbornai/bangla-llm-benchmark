@@ -3,9 +3,17 @@ message: "If you use this benchmark, please cite it as below, and also cite BnMM
 title: "Bangla LLM Benchmark: Hosted Large Language Models on Bangla MCQ (BnMMLU) and Function Calling"
 version: 1.0.0
 date-released: 2026-12-01
+doi: 10.5281/zenodo.24728386
 license: MIT
 repository-code: "https://github.com/riverbornai/bangla-llm-benchmark"
 url: "https://riverborn.com"
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24728386
+    description: "Concept DOI for all versions (Zenodo)"
+  - type: doi
+    value: 10.5281/zenodo.24728387
+    description: "DOI for v1.0.0 (Zenodo)"
 keywords:
   - large-language-models
   - LLM-evaluation
