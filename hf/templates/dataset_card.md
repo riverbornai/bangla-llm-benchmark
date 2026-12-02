@@ -252,7 +252,7 @@ DOI (all versions): [10.5281/zenodo.24728386](https://doi.org/10.5281/zenodo.247
 ```bibtex
 @software{riverborn2026banglallm,
   title     = {Bangla LLM Benchmark: Hosted Large Language Models on Bangla MCQ (BnMMLU) and Function Calling},
-  author    = {{Riverborn Limited}},
+  author    = {Uddin, Md Nasim and Islam, Md Saiful and Uddin, Md Nasher and Sheikh, Md Akram},
   publisher = {Zenodo},
   year      = {2026},
   doi       = {10.5281/zenodo.24728386},
@@ -260,6 +260,13 @@ DOI (all versions): [10.5281/zenodo.24728386](https://doi.org/10.5281/zenodo.247
   note      = {https://github.com/riverbornai/bangla-llm-benchmark}
 }
 ```
+
+## Authors
+
+- **Md Nasim Uddin**, Riverborn Limited
+- **Md Saiful Islam**, Riverborn Limited
+- **Md Nasher Uddin**, Riverborn Limited
+- **Md Akram Sheikh**, Riverborn Limited
 
 ## About Riverborn
 
