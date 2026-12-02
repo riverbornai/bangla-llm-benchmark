@@ -20,6 +20,8 @@ latency and cost.**
 Models tested: Anthropic `claude-fable-5-1` (tool calls only), `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`; Google `gemini-4-argon`, `gemini-3.8-flash`; OpenAI `gpt-6-astra`, `gpt-6.1-sol`, `gpt-6.1-terra`, `gpt-6-luna`; xAI `grok-4.7`; Zhipu AI `glm-5.3`, `glm-5.3-flash`.
 
 
+Results are also on Hugging Face: the [results dataset](https://huggingface.co/datasets/riverborn/bangla-llm-benchmark-results) and an interactive [leaderboard](https://huggingface.co/spaces/riverborn/bangla-llm-leaderboard).
+
 > [!NOTE]
 > **Research by [Riverborn Limited](https://riverborn.com)**, an AI solutions
 > company from Dhaka, Bangladesh. We build agentic AI, generative AI and
