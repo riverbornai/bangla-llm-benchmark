@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this benchmark, please cite it as below, and also cite BnMMLU."
 title: "Bangla LLM Benchmark: Hosted Large Language Models on Bangla MCQ (BnMMLU) and Function Calling"
-version: 1.0.1
+version: 1.0.2
 date-released: 2026-12-02
 doi: 10.5281/zenodo.24728386
 license: MIT
@@ -24,10 +24,16 @@ keywords:
   - benchmark
 authors:
   - family-names: Uddin
-    given-names: Nasim
+    given-names: Md Nasim
     affiliation: Riverborn Limited
-  - family-names: Azad
+  - family-names: Islam
     given-names: Md Saiful
+    affiliation: Riverborn Limited
+  - family-names: Uddin
+    given-names: Md Nasher
+    affiliation: Riverborn Limited
+  - family-names: Sheikh
+    given-names: Md Akram
     affiliation: Riverborn Limited
 references:
   - type: dataset
