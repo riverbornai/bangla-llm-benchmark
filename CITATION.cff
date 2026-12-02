@@ -23,8 +23,12 @@ keywords:
   - Bengali
   - benchmark
 authors:
-  - name: "Riverborn Limited"
-    website: "https://riverborn.com"
+  - family-names: Uddin
+    given-names: Nasim
+    affiliation: Riverborn Limited
+  - family-names: Azad
+    given-names: Md Saiful
+    affiliation: Riverborn Limited
 references:
   - type: dataset
     title: "BnMMLU"

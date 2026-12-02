@@ -52,7 +52,7 @@ Results are also on Hugging Face: the [results dataset](https://huggingface.co/d
 - [Reproduce it](#reproduce-it)
 - [Add a provider](#add-a-provider)
 - [Repository layout](#repository-layout)
-- [About Riverborn](#about-riverborn)
+- [Authors](#authors) · [About Riverborn](#about-riverborn)
 - [License](#license) · [Citation](#citation)
 
 ---
@@ -621,9 +621,15 @@ tests/                         pytest for the runners; every provider call mocke
 results/                       published results (data/ CSVs and plots/ charts)
 ```
 
+## Authors
+
+- **Nasim Uddin**, Riverborn Limited
+- **Md Saiful Azad**, Riverborn Limited
+
 ## About Riverborn
 
-This benchmark was designed and run by **[Riverborn Limited](https://riverborn.com)**,
+This benchmark was designed and run by Nasim Uddin and Md Saiful Azad at
+**[Riverborn Limited](https://riverborn.com)**,
 an AI solutions company based in Dhaka, Bangladesh that builds AI systems for
 clients worldwide. We build Bangla AI products, and we ran this benchmark to
 find out which language model actually works for Bangla.
@@ -668,7 +674,7 @@ DOI (all versions): [10.5281/zenodo.24728386](https://doi.org/10.5281/zenodo.247
 ```bibtex
 @software{riverborn2026banglallm,
   title     = {Bangla LLM Benchmark: Hosted Large Language Models on Bangla MCQ (BnMMLU) and Function Calling},
-  author    = {{Riverborn Limited}},
+  author    = {Uddin, Nasim and Azad, Md Saiful},
   publisher = {Zenodo},
   year      = {2026},
   doi       = {10.5281/zenodo.24728386},
