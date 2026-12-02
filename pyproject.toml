@@ -1,6 +1,6 @@
 [project]
 name = "bangla-llm-benchmark"
-version = "1.0.0"
+version = "1.0.1"
 description = "Benchmark of hosted LLMs on Bangla: BnMMLU multiple-choice questions and function calling, with accuracy, latency and cost."
 readme = "README.md"
 license = "MIT"
